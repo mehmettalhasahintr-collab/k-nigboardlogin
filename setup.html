@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KönigBoard Kurulum</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:Poppins;
+background:#0d0d0d;
+color:white;
+}
+
+header{
+background:#111;
+padding:20px 8%;
+display:flex;
+align-items:center;
+gap:10px;
+border-bottom:1px solid #222;
+}
+
+header img{height:40px;}
+
+.container{
+max-width:900px;
+margin:40px auto;
+padding:40px;
+background:#151515;
+border-radius:16px;
+}
+
+.progress{
+height:8px;
+background:#222;
+border-radius:10px;
+margin-bottom:30px;
+}
+
+.progress-bar{
+height:100%;
+width:14%;
+background:#cc0000;
+border-radius:10px;
+transition:.3s;
+}
+
+.step{display:none;}
+.step.active{display:block;}
+
+input,select{
+width:100%;
+padding:12px;
+background:#1c1c1c;
+border:none;
+border-radius:8px;
+color:white;
+margin-bottom:12px;
+}
+
+button{
+background:#cc0000;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:8px;
+cursor:pointer;
+}
+
+button:hover{background:#a80000;}
+
+.list-item{
+background:#1f1f1f;
+padding:8px;
+margin-top:6px;
+border-radius:6px;
+font-size:14px;
+}
+
+.nav{
+display:flex;
+justify-content:space-between;
+margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<img src="https://i.hizliresim.com/joy286z.png">
+<h3>Şirket Kurulum Sihirbazı</h3>
+</header>
+
+<div class="container">
+
+<div class="progress">
+<div class="progress-bar" id="bar"></div>
+</div>
+
+<!-- STEP 1 -->
+<div class="step active" id="step1">
+<h2>Şirket Bilgileri</h2>
+
+<input id="companyName" placeholder="Şirket Adı">
+<input id="companyCode" placeholder="Şirket Kodu">
+<input id="taxNumber" placeholder="Vergi Numarası">
+<input id="address" placeholder="Adres">
+<input id="phone" placeholder="Telefon">
+</div>
+
+<!-- STEP 2 -->
+<div class="step" id="step2">
+<h2>Banka Hesapları</h2>
+
+<input id="cashAmount" placeholder="Kasadaki Nakit">
+
+<div id="bankList"></div>
+
+<input id="bankName" placeholder="Banka adı">
+<input id="iban" placeholder="IBAN">
+<input id="balance" placeholder="Bakiye">
+
+<button onclick="addBank()">Banka Ekle</button>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" id="step3">
+<h2>Üretim Hatları</h2>
+
+<div id="lineList"></div>
+
+<input id="lineName" placeholder="Hat adı">
+<input id="lineCapacity" placeholder="Günlük kapasite">
+
+<button onclick="addLine()">Hat Ekle</button>
+</div>
+
+<!-- STEP 4 -->
+<div class="step" id="step4">
+<h2>Çalışanlar</h2>
+
+<div id="employeeList"></div>
+
+<input id="empName" placeholder="Ad Soyad">
+
+<select id="empDept">
+<option>Üretim</option>
+<option>Muhasebe</option>
+<option>Depo</option>
+<option>Lojistik</option>
+<option>Satış</option>
+</select>
+
+<select id="empLine"></select>
+
+<select id="empRole">
+<option value="worker">Çalışan</option>
+<option value="manager">Bölüm Başkanı</option>
+</select>
+
+<button onclick="addEmployee()">Çalışan Ekle</button>
+</div>
+
+<!-- STEP 5 -->
+<div class="step" id="step5">
+<h2>Depo Stoğu</h2>
+
+<div id="stockList"></div>
+
+<select id="stockDept">
+<option>Üretim</option>
+<option>Depo</option>
+<option>Satış</option>
+</select>
+
+<input id="stockName" placeholder="Ürün">
+<input id="stockQty" placeholder="Miktar">
+
+<button onclick="addStock()">Ekle</button>
+</div>
+
+<!-- STEP 6 -->
+<div class="step" id="step6">
+<h2>Borç / Alacak</h2>
+
+<div id="debtList"></div>
+
+<input id="debtFirm" placeholder="Firma">
+<select id="debtType">
+<option>Borç</option>
+<option>Alacak</option>
+</select>
+<input id="debtAmount" placeholder="Tutar">
+
+<button onclick="addDebt()">Ekle</button>
+</div>
+
+<!-- STEP 7 -->
+<div class="step" id="step7">
+<h2>Kurulumu Tamamla</h2>
+<button onclick="saveCompany()">Bitir</button>
+</div>
+
+<div class="nav">
+<button onclick="changeStep(-1)">Geri</button>
+<button onclick="changeStep(1)">İleri</button>
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey:"AIzaSyChTIs-88nIFeSsVuF2aMFJigwITWb3lbU",
+authDomain:"konigboard.firebaseapp.com",
+projectId:"konigboard"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+let step=1;
+const totalSteps=7;
+
+const data={
+banks:[],
+employees:[],
+stocks:[],
+lines:[],
+debts:[]
+};
+
+function changeStep(dir){
+
+document.getElementById("step"+step).classList.remove("active");
+
+step+=dir;
+
+if(step<1)step=1;
+if(step>totalSteps)step=totalSteps;
+
+document.getElementById("step"+step).classList.add("active");
+
+document.getElementById("bar").style.width=(step/totalSteps*100)+"%";
+}
+
+window.changeStep=changeStep;
+
+/* BANK */
+function addBank(){
+data.banks.push({
+name:bankName.value,
+iban:iban.value,
+balance:balance.value
+});
+
+bankList.innerHTML+=`<div class="list-item">${bankName.value}</div>`;
+}
+window.addBank=addBank;
+
+/* LINE */
+function addLine(){
+data.lines.push({
+name:lineName.value,
+capacity:lineCapacity.value
+});
+
+lineList.innerHTML+=`<div class="list-item">${lineName.value}</div>`;
+refreshLines();
+}
+window.addLine=addLine;
+
+function refreshLines(){
+empLine.innerHTML="";
+data.lines.forEach(l=>{
+empLine.innerHTML+=`<option>${l.name}</option>`;
+});
+}
+
+/* EMPLOYEE */
+function addEmployee(){
+
+const code=companyCode.value || "x";
+
+const name=empName.value;
+
+data.employees.push({
+name,
+department:empDept.value,
+line:empLine.value,
+role:empRole.value
+});
+
+employeeList.innerHTML+=`<div class="list-item">${name}</div>`;
+}
+window.addEmployee=addEmployee;
+
+/* STOCK */
+function addStock(){
+data.stocks.push({
+name:stockName.value,
+qty:stockQty.value,
+dept:stockDept.value
+});
+
+stockList.innerHTML+=`<div class="list-item">${stockName.value}</div>`;
+}
+window.addStock=addStock;
+
+/* DEBT */
+function addDebt(){
+data.debts.push({
+firm:debtFirm.value,
+type:debtType.value,
+amount:debtAmount.value
+});
+
+debtList.innerHTML+=`<div class="list-item">${debtFirm.value}</div>`;
+}
+window.addDebt=addDebt;
+
+/* SAVE */
+async function saveCompany(){
+
+const user = auth.currentUser;
+
+if(!user){
+alert("Giriş yok");
+return;
+}
+
+await setDoc(doc(db,"companies",user.uid),{
+info:{
+name:companyName.value,
+code:companyCode.value,
+tax:taxNumber.value,
+address:address.value,
+phone:phone.value
+},
+banks:data.banks,
+employees:data.employees,
+stocks:data.stocks,
+lines:data.lines,
+debts:data.debts,
+createdAt:Date.now()
+});
+
+/* 🔥 KRİTİK */
+await updateDoc(doc(db,"users",user.uid),{
+setupCompleted:true
+});
+
+window.location.href="dashboard.html";
+}
+
+window.saveCompany=saveCompany;
+
+</script>
+
+</body>
+</html>

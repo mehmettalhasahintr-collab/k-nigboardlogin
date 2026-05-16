@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>KönigBoard Ana Giriş</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:Poppins,sans-serif;
+background:#090909;
+color:white;
+height:100vh;
+display:flex;
+overflow:hidden;
+}
+
+/* SOL */
+
+.left{
+flex:1;
+background:radial-gradient(circle at top left,#d60000,#090909 55%);
+display:flex;
+align-items:center;
+justify-content:center;
+padding:40px;
+}
+
+.left img{
+width:290px;
+max-width:90%;
+filter:drop-shadow(0 0 25px rgba(255,0,0,.35));
+}
+
+/* SAĞ */
+
+.right{
+flex:1;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:40px;
+background:#0f0f0f;
+}
+
+.box{
+width:100%;
+max-width:390px;
+}
+
+.box h1{
+font-size:34px;
+margin-bottom:8px;
+font-weight:700;
+}
+
+.box h1 span{
+color:#d60000;
+}
+
+.box p{
+color:#9f9f9f;
+font-size:14px;
+margin-bottom:28px;
+line-height:1.6;
+}
+
+/* INPUT */
+
+.input-group{
+margin-bottom:16px;
+}
+
+label{
+display:block;
+font-size:13px;
+margin-bottom:7px;
+color:#bcbcbc;
+}
+
+input{
+width:100%;
+padding:14px;
+border:none;
+outline:none;
+border-radius:12px;
+background:#191919;
+color:white;
+font-size:14px;
+transition:.2s;
+}
+
+input:focus{
+box-shadow:0 0 0 2px #d60000;
+}
+
+/* BUTTON */
+
+button{
+width:100%;
+padding:15px;
+border:none;
+border-radius:12px;
+background:#d60000;
+color:white;
+font-size:15px;
+font-weight:600;
+cursor:pointer;
+transition:.2s;
+margin-top:8px;
+}
+
+button:hover{
+background:#b00000;
+transform:translateY(-1px);
+}
+
+/* LINKS */
+
+.links{
+margin-top:18px;
+display:flex;
+justify-content:space-between;
+gap:10px;
+}
+
+.links a{
+font-size:13px;
+color:#d60000;
+text-decoration:none;
+cursor:pointer;
+}
+
+.links a:hover{
+text-decoration:underline;
+}
+
+.msg{
+min-height:22px;
+font-size:13px;
+margin-top:14px;
+color:#ff7b7b;
+}
+
+.success{
+color:#66ff99;
+}
+
+/* ALT */
+
+.bottom{
+margin-top:26px;
+padding-top:18px;
+border-top:1px solid #202020;
+font-size:13px;
+color:#808080;
+text-align:center;
+}
+
+/* MOBILE */
+
+@media(max-width:950px){
+
+body{
+flex-direction:column;
+overflow:auto;
+}
+
+.left{
+height:220px;
+flex:none;
+}
+
+.left img{
+width:210px;
+}
+
+.right{
+padding:30px 20px;
+}
+
+.box h1{
+font-size:28px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SOL -->
+<div class="left">
+<img src="https://i.hizliresim.com/joy286z.png">
+</div>
+
+<!-- SAĞ -->
+<div class="right">
+
+<div class="box">
+
+<h1>König<span>Board</span></h1>
+<p>İşletmeni tek panelden yönet. Giriş yap veya yeni hesap oluştur.</p>
+
+<div class="input-group">
+<label>E-posta</label>
+<input type="email" id="email" placeholder="ornek@mail.com">
+</div>
+
+<div class="input-group">
+<label>Şifre</label>
+<input type="password" id="password" placeholder="••••••••">
+</div>
+
+<button id="loginBtn">Giriş Yap</button>
+
+<div class="links">
+<a id="registerBtn">Hesap Oluştur</a>
+<a id="forgotBtn">Şifremi Unuttum</a>
+</div>
+
+<div class="msg" id="msg"></div>
+
+<div class="bottom">
+Yönetici paneli için ödeme sonrası özel giriş açılır.
+</div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-app.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+createUserWithEmailAndPassword,
+sendEmailVerification,
+sendPasswordResetEmail
+}
+from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
+
+import {
+getFirestore,
+doc,
+setDoc,
+getDoc
+}
+from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+
+
+const firebaseConfig = {
+
+apiKey:"AIzaSyChTIs-88nIFeSsVuF2aMFJigwITWb3lbU",
+authDomain:"konigboard.firebaseapp.com",
+projectId:"konigboard",
+storageBucket:"konigboard.firebasestorage.app",
+messagingSenderId:"542862934182",
+appId:"1:542862934182:web:927ee1271cb5430fd4b467"
+
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const msg = document.getElementById("msg");
+
+function showError(text){
+msg.className="msg";
+msg.textContent=text;
+}
+
+function showSuccess(text){
+msg.className="msg success";
+msg.textContent=text;
+}
+
+/* LOGIN */
+
+document.getElementById("loginBtn").onclick = async()=>{
+
+msg.textContent="";
+
+try{
+
+const cred = await signInWithEmailAndPassword(
+auth,
+email.value.trim(),
+password.value
+);
+
+const userAuth = cred.user;
+
+/* email doğrulama */
+if(!userAuth.emailVerified){
+showError("E-posta doğrulaması gerekli.");
+return;
+}
+
+/* Firestore user */
+const snap = await getDoc(doc(db,"users",userAuth.uid));
+
+/* HESAP YOKSA */
+if(!snap.exists()){
+showError("Hesap bulunamadı.");
+setTimeout(()=>{
+window.location.href="https://www.konigboard.com/register.html";
+},1500);
+return;
+}
+
+const user = snap.data();
+
+/* ROLE CONTROL */
+const role = user.role || "owner";
+
+/* SUBSCRIPTION CHECK */
+const hasPayment = user.subscription?.active === true;
+
+/* ÖDEME YOKSA */
+if(!hasPayment){
+window.location.href="https://www.konigboard.com/pricing.html";
+return;
+}
+
+/* SETUP CHECK */
+const setupDone = user.setupCompleted === true;
+
+/* İLK GİRİŞ SETUP */
+if(!setupDone){
+window.location.href="setup.html";
+return;
+}
+
+/* ROLE ROUTING */
+if(role === "employee"){
+window.location.href="https://employee.konigboard.com";
+return;
+}
+
+/* DEFAULT ADMIN PANEL */
+window.location.href="https://admin.konigboard.com";
+
+}catch(e){
+showError("Giriş başarısız.");
+console.log(e);
+}
+
+};
+
+/* REGISTER */
+
+/* REGISTER - PROFESYONEL AKIŞ */
+
+document.getElementById("registerBtn").onclick = async () => {
+
+msg.textContent = "";
+
+const mail = email.value.trim();
+const pass = password.value;
+
+if (!mail || !pass) {
+showError("E-posta ve şifre gir.");
+return;
+}
+
+try {
+
+const cred = await createUserWithEmailAndPassword(auth, mail, pass);
+
+/* 🔥 FIRESTORE USER OLUŞTUR */
+await setDoc(doc(db, "users", cred.user.uid), {
+email: mail,
+createdAt: Date.now(),
+role: "owner",
+setupCompleted: false,
+subscription: {
+active: false,
+plan: null,
+billing: null,
+installment: null,
+lastLogin: null
+}
+});
+
+/* EMAIL VERIFICATION */
+await sendEmailVerification(cred.user);
+
+email.value = "";
+password.value = "";
+
+showSuccess("Hesap oluşturuldu. Email doğrulamasını kontrol et.");
+
+setTimeout(() => {
+window.location.href = "login.html";
+}, 2500);
+
+} catch (e) {
+
+if (e.code === "auth/email-already-in-use") {
+showError("Bu e-posta zaten kayıtlı.");
+} 
+else if (e.code === "auth/weak-password") {
+showError("Şifre çok zayıf.");
+}
+else {
+showError("Kayıt başarısız.");
+}
+
+}
+
+};
+
+/* RESET */
+
+document.getElementById("forgotBtn").onclick = async()=>{
+
+if(!email.value.trim()){
+
+showError("Önce e-posta yaz.");
+return;
+
+}
+
+try{
+
+await sendPasswordResetEmail(auth,email.value.trim());
+showSuccess("Şifre sıfırlama maili gönderildi.");
+
+}catch(e){
+
+showError("Mail gönderilemedi.");
+
+}
+
+};
+
+</script>
+
+</body>
+</html>
