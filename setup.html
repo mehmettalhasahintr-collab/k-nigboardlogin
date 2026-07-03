@@ -43,7 +43,7 @@ margin-bottom:30px;
 
 .progress-bar{
 height:100%;
-width:14%;
+width:0%;
 background:#cc0000;
 border-radius:10px;
 transition:.3s;
@@ -73,12 +73,32 @@ cursor:pointer;
 
 button:hover{background:#a80000;}
 
-.list-item{
-background:#1f1f1f;
-padding:8px;
-margin-top:6px;
+.delete-btn{
+background:#ff3b30;
+padding:6px 12px;
+border:none;
 border-radius:6px;
-font-size:14px;
+font-size:13px;
+cursor:pointer;
+margin-top:8px;
+}
+
+.delete-btn:hover{
+background:#d92c23;
+}
+
+.list-item{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+background:#1f1f1f;
+padding:12px;
+margin-top:8px;
+border-radius:8px;
+}
+
+.item-info{
+flex:1;
 }
 
 .nav{
@@ -102,52 +122,109 @@ margin-top:30px;
 <div class="progress-bar" id="bar"></div>
 </div>
 
-<!-- STEP 1 -->
 <div class="step active" id="step1">
 <h2>Şirket Bilgileri</h2>
-
 <input id="companyName" placeholder="Şirket Adı">
 <input id="companyCode" placeholder="Şirket Kodu">
 <input id="taxNumber" placeholder="Vergi Numarası">
 <input id="address" placeholder="Adres">
 <input id="phone" placeholder="Telefon">
+<select id="currency">
+  <option value="TRY">Türk Lirası (TL)</option>
+  <option value="USD">Amerikan Doları (USD)</option>
+  <option value="EUR">Euro (EUR)</option>
+</select>
+
+<input id="taxOffice" placeholder="Vergi Dairesi">
 </div>
 
-<!-- STEP 2 -->
 <div class="step" id="step2">
 <h2>Banka Hesapları</h2>
-
 <input id="cashAmount" placeholder="Kasadaki Nakit">
-
+<select id="cashCurrency">
+<option>TL</option>
+<option>USD</option>
+<option>EUR</option>
+</select>
 <div id="bankList"></div>
 
-<input id="bankName" placeholder="Banka adı">
+<select id="bankName">
+<option value="">Banka Seçiniz</option>
+  <option>Ziraat Bankası</option>
+  <option>VakıfBank</option>
+  <option>Halkbank</option>
+  <option>İş Bankası</option>
+  <option>Garanti BBVA</option>
+  <option>Akbank</option>
+  <option>Yapı Kredi</option>
+  <option>QNB</option>
+  <option>DenizBank</option>
+  <option>TEB</option>
+  <option>ING</option>
+  <option>Fibabanka</option>
+  <option>Burgan Bank</option>
+  <option>Şekerbank</option>
+  <option>Anadolubank</option>
+  <option>Alternatif Bank</option>
+  <option>HSBC</option>
+  <option>Odea Bank</option>
+  <option>ICBC Turkey</option>
+  <option>Kuveyt Türk</option>
+  <option>Türkiye Finans</option>
+  <option>Albaraka Türk</option>
+  <option>Ziraat Katılım</option>
+  <option>Vakıf Katılım</option>
+  <option>Emlak Katılım</option>
+  <option>Diğer Bankalar</option>
+</select>
+
+<select id="bankCurrency">
+  <option value="TRY">TL</option>
+  <option value="USD">USD</option>
+  <option value="EUR">EUR</option>
+</select>
 <input id="iban" placeholder="IBAN">
 <input id="balance" placeholder="Bakiye">
-
 <button onclick="addBank()">Banka Ekle</button>
 </div>
 
-<!-- STEP 3 -->
 <div class="step" id="step3">
 <h2>Üretim Hatları</h2>
+<input id="lineWorkHours" placeholder="Günlük Çalışma Süresi (Saat)">
 
+<select id="lineUnit">
+  <option>Adet/Saat</option>
+  <option>Metre/Saat</option>
+  <option>Kg/Saat</option>
+</select>
 <div id="lineList"></div>
 
 <input id="lineName" placeholder="Hat adı">
-<input id="lineCapacity" placeholder="Günlük kapasite">
-
+<input id="lineCapacity" placeholder="Kapasite">
 <button onclick="addLine()">Hat Ekle</button>
 </div>
 
-<!-- STEP 4 -->
 <div class="step" id="step4">
-<h2>Çalışanlar</h2>
+
+<h2>Departman Yöneticileri</h2>
+
+<p>
+Her departman için bir yönetici oluşturun.
+Bu kullanıcılar kendi panellerinden çalışanlarını yönetecektir.
+</p>
 
 <div id="employeeList"></div>
 
-<input id="empName" placeholder="Ad Soyad">
+<input id="empName"
+placeholder="Ad Soyad"
+oninput="createLoginInfo()">
 
+<input id="empUsername"
+placeholder="Kullanıcı Adı"
+readonly>
+
+
+<input id="empPassword" placeholder="Şifre" readonly>
 <select id="empDept">
 <option>Üretim</option>
 <option>Muhasebe</option>
@@ -156,35 +233,29 @@ margin-top:30px;
 <option>Satış</option>
 </select>
 
-<select id="empLine"></select>
+<button onclick="addEmployee()">
+Yönetici Ekle
+</button>
 
-<select id="empRole">
-<option value="worker">Çalışan</option>
-<option value="manager">Bölüm Başkanı</option>
-</select>
-
-<button onclick="addEmployee()">Çalışan Ekle</button>
 </div>
 
-<!-- STEP 5 -->
 <div class="step" id="step5">
 <h2>Depo Stoğu</h2>
 
 <div id="stockList"></div>
 
-<select id="stockDept">
-<option>Üretim</option>
-<option>Depo</option>
-<option>Satış</option>
-</select>
-
 <input id="stockName" placeholder="Ürün">
 <input id="stockQty" placeholder="Miktar">
+<input id="criticalStock" placeholder="Kritik Stok Sınırı">
 
+<select id="stockType">
+  <option>Hammadde</option>
+  <option>Yarı Mamul</option>
+  <option>Bitmiş Ürün</option>
+</select>
 <button onclick="addStock()">Ekle</button>
 </div>
 
-<!-- STEP 6 -->
 <div class="step" id="step6">
 <h2>Borç / Alacak</h2>
 
@@ -195,12 +266,13 @@ margin-top:30px;
 <option>Borç</option>
 <option>Alacak</option>
 </select>
+
 <input id="debtAmount" placeholder="Tutar">
+<input type="date" id="debtDueDate">
 
 <button onclick="addDebt()">Ekle</button>
 </div>
 
-<!-- STEP 7 -->
 <div class="step" id="step7">
 <h2>Kurulumu Tamamla</h2>
 <button onclick="saveCompany()">Bitir</button>
@@ -214,25 +286,46 @@ margin-top:30px;
 </div>
 
 <script type="module">
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
-const firebaseConfig = {
+const app = initializeApp({
 apiKey:"AIzaSyChTIs-88nIFeSsVuF2aMFJigwITWb3lbU",
 authDomain:"konigboard.firebaseapp.com",
 projectId:"konigboard"
+});
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const PLAN = {
+  baslangic:    [1,2,4,7],        // temel: şirket + banka + çalışan + bitir
+  profesyonel:  [1,2,3,4,5,7],    // üretim + stok + çalışan
+  kurumsal:     [1,2,3,4,5,6,7]   // full ERP
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+const PLAN_LIMITS = {
+    baslangic: {
+        departments: 2,
+        productionLines: 2
+    },
+    profesyonel: {
+        departments: 10,
+        productionLines: 10
+    },
+    kurumsal: {
+        departments: Infinity,
+        productionLines: Infinity
+    }
+};
 
-let step=1;
-const totalSteps=7;
+let steps = [];
+let currentPlan = "baslangic";
+let i = Number(localStorage.getItem("setupStep") || 0);
 
-const data={
+const data = {
+cash:0,
 banks:[],
 employees:[],
 stocks:[],
@@ -240,112 +333,443 @@ lines:[],
 debts:[]
 };
 
-function changeStep(dir){
+const val = (id)=>{
+const el=document.getElementById(id);
+return el ? el.value.trim() : "";
+};
 
-document.getElementById("step"+step).classList.remove("active");
+window.createLoginInfo = () => {
 
-step+=dir;
+let company = (val("companyCode") || "company")
+.toLowerCase()
+.replaceAll(" ","")
+.replaceAll("ç","c")
+.replaceAll("ğ","g")
+.replaceAll("ı","i")
+.replaceAll("ö","o")
+.replaceAll("ş","s")
+.replaceAll("ü","u");
 
-if(step<1)step=1;
-if(step>totalSteps)step=totalSteps;
+let employee = val("empName")
+.toLowerCase()
+.replaceAll(" ","")
+.replaceAll("ç","c")
+.replaceAll("ğ","g")
+.replaceAll("ı","i")
+.replaceAll("ö","o")
+.replaceAll("ş","s")
+.replaceAll("ü","u");
 
-document.getElementById("step"+step).classList.add("active");
+document.getElementById("empUsername").value =
+employee + "@" + company + ".tr";
 
-document.getElementById("bar").style.width=(step/totalSteps*100)+"%";
+document.getElementById("empPassword").value =
+employee;
+
+};
+
+
+/* AUTH */
+onAuthStateChanged(auth, async (user)=>{
+
+if(!user) return alert("Giriş yok");
+
+const snap = await getDoc(doc(db,"users",user.uid));
+const plan = snap.data()?.subscription?.plan || "baslangic";
+
+currentPlan = plan;
+steps = PLAN[plan] || PLAN.baslangic;
+
+
+render();
+});
+
+/* RENDER */
+function render(){
+
+if(!steps.length) return;
+
+document.querySelectorAll(".step").forEach(x=>x.classList.remove("active"));
+
+const step = steps[i];
+const el = document.getElementById("step"+step);
+
+if(el) el.classList.add("active");
+
+document.getElementById("bar").style.width =
+((i+1)/steps.length)*100 + "%";
 }
 
-window.changeStep=changeStep;
+window.changeStep=(d)=>{
 
-/* BANK */
-function addBank(){
+i+=d;
+
+if(i<0)i=0;
+if(i>=steps.length)i=steps.length-1;
+
+localStorage.setItem("setupStep",i);
+
+render();
+};
+
+/* FUNCTIONS */
+window.addBank = ()=>{
+
+if(!val("bankName")){
+  alert("Banka seçiniz");
+  return;
+}
+
+
 data.banks.push({
-name:bankName.value,
-iban:iban.value,
-balance:balance.value
+  name: val("bankName"),
+  iban: val("iban"),
+  currency: val("bankCurrency"),
+  balance: Number(val("balance") || 0)
 });
 
-bankList.innerHTML+=`<div class="list-item">${bankName.value}</div>`;
-}
-window.addBank=addBank;
+renderBanks();
 
-/* LINE */
-function addLine(){
+
+document.getElementById("bankName").selectedIndex = 0;
+document.getElementById("bankCurrency").selectedIndex = 0;
+document.getElementById("iban").value = "";
+document.getElementById("balance").value = "";
+
+};
+
+window.addLine = ()=>{
+
+const maxLines = PLAN_LIMITS[currentPlan].productionLines;
+
+if(data.lines.length >= maxLines){
+    alert(`Paketiniz en fazla ${maxLines} üretim hattı oluşturabilir.`);
+    return;
+}
+
+if(!val("lineName")){
+    alert("Hat adı giriniz");
+    return;
+}
+
+
+
 data.lines.push({
-name:lineName.value,
-capacity:lineCapacity.value
+    name: val("lineName"),
+    capacity:Number(val("lineCapacity")||0),
+    workHours:Number(val("lineWorkHours")||0),
+    unit:val("lineUnit")
 });
 
-lineList.innerHTML+=`<div class="list-item">${lineName.value}</div>`;
-refreshLines();
+renderLines();
+
+document.getElementById("lineName").value = "";
+document.getElementById("lineCapacity").value = "";
+document.getElementById("lineUnit").selectedIndex = 0;
+
+};
+
+
+window.addEmployee = () => {
+
+const maxDepartments = PLAN_LIMITS[currentPlan].departments;
+
+if (data.employees.length >= maxDepartments) {
+
+    alert(
+        `Paketiniz en fazla ${maxDepartments} departman yöneticisi oluşturabilir.\n\nDaha fazla departman için paketinizi yükseltin.`
+    );
+
+    return;
 }
-window.addLine=addLine;
 
-function refreshLines(){
-empLine.innerHTML="";
-data.lines.forEach(l=>{
-empLine.innerHTML+=`<option>${l.name}</option>`;
-});
+if(!val("empName")){
+    alert("Bölüm başkanı adı giriniz");
+    return;
 }
 
-/* EMPLOYEE */
-function addEmployee(){
 
-const code=companyCode.value || "x";
 
-const name=empName.value;
+const username = val("empUsername");
+const password = val("empPassword");
 
 data.employees.push({
-name,
-department:empDept.value,
-line:empLine.value,
-role:empRole.value
+    name: val("empName"),
+    department: val("empDept"),
+    role: "manager",
+    username,
+    password
 });
 
-employeeList.innerHTML+=`<div class="list-item">${name}</div>`;
-}
-window.addEmployee=addEmployee;
+renderEmployees();
 
-/* STOCK */
-function addStock(){
+/* Formu Temizle */
+
+document.getElementById("empName").value = "";
+document.getElementById("empDept").selectedIndex = 0;
+document.getElementById("empUsername").value = "";
+document.getElementById("empPassword").value = "";
+};
+
+window.addStock=()=>{
+    if(!val("stockName")){
+  alert("Ürün adı giriniz");
+  return;
+}
 data.stocks.push({
-name:stockName.value,
-qty:stockQty.value,
-dept:stockDept.value
+  name: val("stockName"),
+  qty: Number(val("stockQty") || 0),
+  critical: Number(val("criticalStock") || 0),
+  stockType: val("stockType")
 });
 
-stockList.innerHTML+=`<div class="list-item">${stockName.value}</div>`;
-}
-window.addStock=addStock;
+renderStocks();
 
-/* DEBT */
-function addDebt(){
+document.getElementById("stockName").value = "";
+document.getElementById("stockQty").value = "";
+document.getElementById("criticalStock").value = "";
+document.getElementById("stockType").selectedIndex = 0;
+
+};
+
+window.addDebt=()=>{
+    if(!val("debtFirm")){
+  alert("Firma adı giriniz");
+  return;
+}
 data.debts.push({
-firm:debtFirm.value,
-type:debtType.value,
-amount:debtAmount.value
+  firm: val("debtFirm"),
+  type: val("debtType"),
+  amount: Number(val("debtAmount") || 0),
+  dueDate: val("debtDueDate")
 });
 
-debtList.innerHTML+=`<div class="list-item">${debtFirm.value}</div>`;
+renderDebts();
+
+document.getElementById("debtFirm").value = "";
+document.getElementById("debtAmount").value = "";
+document.getElementById("debtDueDate").value = "";
+document.getElementById("debtType").selectedIndex = 0;
+
+};
+
+
+function renderBanks(){
+
+const list=document.getElementById("bankList");
+
+list.innerHTML="";
+
+data.banks.forEach((bank,index)=>{
+
+list.innerHTML+=`
+<div class="list-item">
+
+<div class="item-info">
+<b>${bank.name}</b><br>
+IBAN: ${bank.iban}<br>
+Bakiye: ${bank.balance} ${bank.currency}
+</div>
+
+<button class="delete-btn"
+onclick="deleteBank(${index})">
+🗑
+</button>
+
+</div>
+`;
+
+});
+
 }
-window.addDebt=addDebt;
 
-/* SAVE */
-async function saveCompany(){
 
-const user = auth.currentUser;
+function renderLines(){
 
-if(!user){
-alert("Giriş yok");
-return;
+const list = document.getElementById("lineList");
+
+list.innerHTML = "";
+
+data.lines.forEach((line,index)=>{
+
+list.innerHTML += `
+<div class="list-item">
+
+<div class="item-info">
+<b>${line.name}</b><br>
+Kapasite: ${line.capacity} ${line.unit}
+</div>
+
+<button class="delete-btn"
+onclick="deleteLine(${index})">
+🗑
+</button>
+
+</div>
+`;
+
+});
+
 }
 
+
+function renderEmployees(){
+
+const list=document.getElementById("employeeList");
+
+list.innerHTML="";
+
+data.employees.forEach((emp,index)=>{
+
+list.innerHTML+=`
+<div class="list-item">
+
+<div class="item-info">
+<b>${emp.name}</b><br>
+Departman: ${emp.department}<br>
+Kullanıcı: ${emp.username}
+</div>
+
+<button class="delete-btn"
+onclick="deleteEmployee(${index})">
+🗑
+</button>
+
+</div>
+`;
+
+});
+
+}
+
+
+function renderStocks(){
+
+const list=document.getElementById("stockList");
+
+list.innerHTML="";
+
+data.stocks.forEach((stock,index)=>{
+
+list.innerHTML += `
+<div class="list-item">
+
+<div class="item-info">
+<b>${stock.name}</b><br>
+${stock.qty} adet<br>
+Kritik: ${stock.critical}<br>
+Tür: ${stock.stockType}
+</div>
+
+<button class="delete-btn"
+onclick="deleteStock(${index})">
+🗑
+</button>
+
+</div>
+`;
+
+});
+
+}
+
+
+function renderDebts(){
+
+const list=document.getElementById("debtList");
+
+list.innerHTML="";
+
+data.debts.forEach((debt,index)=>{
+
+list.innerHTML += `
+<div class="list-item">
+
+<div class="item-info">
+<b>${debt.firm}</b><br>
+${debt.type}<br>
+${debt.amount} TL<br>
+${debt.dueDate}
+</div>
+
+<button class="delete-btn"
+onclick="deleteDebt(${index})">
+🗑
+</button>
+
+</div>
+`;
+
+});
+
+}
+
+
+window.deleteBank=(index)=>{
+
+data.banks.splice(index,1);
+
+renderBanks();
+
+}
+
+
+window.deleteLine=(index)=>{
+
+data.lines.splice(index,1);
+
+renderLines();
+
+}
+
+
+window.deleteEmployee=(index)=>{
+
+data.employees.splice(index,1);
+
+renderEmployees();
+
+}
+
+
+window.deleteStock=(index)=>{
+
+data.stocks.splice(index,1);
+
+renderStocks();
+
+}
+
+
+window.deleteDebt=(index)=>{
+
+data.debts.splice(index,1);
+
+renderDebts();
+
+}
+
+
+window.saveCompany=async()=>{
+
+const user=auth.currentUser;
+if(!user)return;
+if(!val("companyName")){
+  alert("Şirket adı zorunludur");
+  return;
+}
 await setDoc(doc(db,"companies",user.uid),{
 info:{
-name:companyName.value,
-code:companyCode.value,
-tax:taxNumber.value,
-address:address.value,
-phone:phone.value
+name:val("companyName"),
+currency: val("currency"),
+taxOffice: val("taxOffice"),
+code:val("companyCode"),
+tax:val("taxNumber"),
+address:val("address"),
+phone:val("phone"),
+
+cash:Number(val("cashAmount")||0),
+cashCurrency: val("cashCurrency")
 },
 banks:data.banks,
 employees:data.employees,
@@ -355,15 +779,16 @@ debts:data.debts,
 createdAt:Date.now()
 });
 
-/* 🔥 KRİTİK */
-await updateDoc(doc(db,"users",user.uid),{
+await setDoc(doc(db,"users",user.uid),{
 setupCompleted:true
-});
+},{merge:true});
+
+localStorage.removeItem("setupStep");
 
 window.location.href="dashboard.html";
-}
+};
 
-window.saveCompany=saveCompany;
+
 
 </script>
 
